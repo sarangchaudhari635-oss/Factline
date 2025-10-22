@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>PrivBadge — Single-file demo</title>
+  <style>
+    /* Minimal clean styles */
+    :root{--bg:#071025;--card:#0b1220;--muted:#98a0b3;--accent:#7c3aed;--glass:rgba(255,255,255,0.03);--success:#10b981;--danger:#ef4444;--radius:12px}
+    body{margin:0;background:linear-gradient(180deg,#071025 0%,#041024 100%);color:#e6eef8;font-family:Inter,system-ui,Arial;padding:28px}
+    .wrap{max-width:980px;margin:0 auto;display:grid;grid-template-columns:1fr 360px;gap:20px}
+    .card{background:linear-gradient(180deg,rgba(255,255,255,0.02),rgba(255,255,255,0.01));border:1px solid rgba(255,255,255,0.04);padding:18px;border-radius:var(--radius);box-shadow:0 8px 30px rgba(2,6,23,0.6)}
+    h1{margin:0 0 6px;font-size:20px}
+    p.small{color:var(--muted);margin:0 0 14px}
+    textarea,input{width:100%;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,0.04);background:var(--glass);color:inherit;outline:none;margin-bottom:10px}
+    .row{display:flex;gap:8px;align-items:center}
+    button{background:linear-gradient(90deg,var(--accent),#4f46e5);color:white;padding:10px 12px;border-radius:10px;border:0;font-weight:700;cursor:pointer}
+    .btn-ghost{background:transparent;border:1px solid rgba(255,255,255,0.06)}
+    .muted{color:var(--muted);font-size:13px}
+    .mono{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, monospace;font-size:13px}
+    .status{padding:8px 10px;border-radius:999px;display:inline-block}
+    .status.pending{background:rgba(255,255,255,0.03);color:var(--muted)}
+    .status.success{background:rgba(16,185,129,0.08);color:var(--success)}
+    .status.error{background:rgba(239,68,68,0.06);color:var(--danger)}
+    .small-note{font-size:13px;color:var(--muted);margin-top:10px}
+    @media(max-width:900px){.wrap{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>PrivBadge — quick single-file demo</h1>
+      <p class="small">Generate a private commitment locally and build calldata for <code>mint_with_commitment(recipient, token_id, commitment, metadata_cid)</code>. This demo uses SHA-256 for the commitment (self-contained). For production, use Pedersen.</p>
+
+      <div>
+        <div class="row" style="justify-content:space-between;margin-bottom:8px">
+          <div>
+            <strong>Contract address</strong><br>
+            <input id="contractAddress" placeholder="0x..." value="" />
+          </div>
+          <div style="width:160px">
+            <strong>Token ID</strong><br>
+            <input id="tokenId" placeholder="optional (auto)" />
+          </div>
+        </div>
+
+        <label class="muted">Contribution (private)</label>
+        <textarea id="contribution" placeholder="Write your contribution here (kept private)"></textarea>
+
+        <div class="row" style="margin-bottom:8px">
+          <div style="flex:1">
+            <label class="muted">Salt (kept private)</label>
+            <input id="salt" />
+          </div>
+          <div style="width:120px;display:flex;flex-direction:column;gap:6px;justify-content:flex-end">
+            <button id="genSalt">Gen Salt</button>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:8px;margin-bottom:10px">
+          <button id="genCommit">Generate Commitment</button>
+          <button id="copyCommit" class="btn-ghost">Copy Commitment</button>
+          <button id="mintBtn">Mint (try invoke)</button>
+        </div>
+
+        <div style="margin-top:12px">
+          <div class="muted">Commitment (hex)</div>
+          <div id="commitHex" class="mono" style="word-break:break-all;margin-top:6px">—</div>
+
+          <div class="muted" style="margin-top:8px">Commitment (decimal felt)</div>
+          <div id="commitDec" class="mono" style="word-break:break-all;margin-top:6px">—</div>
+
+          <div class="muted" style="margin-top:8px">Calldata (for <code>mint_with_commitment</code>)</div>
+          <div id="calldata" class="mono" style="word-break:break-all;margin-top:6px">—</div>
+
+          <div style="margin-top:12px">
+            <button id="copyCalldata" class="btn-ghost">Copy Calldata</button>
+            <button id="openConsole" class="btn-ghost" style="margin-left:8px">Open Wallet Console</button>
+          </div>
+
+          <div id="txStatus" style="margin-top:12px"></div>
+        </div>
+
+        <div class="small-note">Tip: After generating, save the <strong>salt</strong> and original message locally (not on-chain). Use Reveal page logic to later verify. This demo uses SHA-256; for Starknet/Cairo compatibility you may switch to Pedersen hashing.</div>
+      </div>
+    </div>
+
+    <aside class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div><strong>Wallet</strong><div class="muted">Argent X / Braavos</div></div>
+        <div><button id="connectBtn">Connect</button></div>
+      </div>
+
+      <div style="margin-top:12px">
+        <div class="muted">Connected account</div>
+        <div id="account" class="mono" style="margin-top:8px">—</div>
+      </div>
+
+      <div style="margin-top:18px">
+        <div><strong>Reveal</strong></div>
+        <div class="muted" style="margin-top:6px">Verify locally by recomputing commitment with the message+salt and comparing to on-chain commitment.</div>
+        <div style="margin-top:10px">
+          <button id="revealOpen" class="btn-ghost">Reveal & Verify (opens prompt)</button>
+        </div>
+      </div>
+
+      <div style="margin-top:18px" class="muted">
+        Note: This single-file demo is for quick testing and demos (static host). For production, use a multi-file Next.js app, and replace SHA-256 with Pedersen hashing for cryptographic alignment with Cairo contracts.
+      </div>
+    </aside>
+  </div>
+
+<script>
+(async function(){
+  // helpers
+  const el = id => document.getElementById(id);
+  const toHex = buf => Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');
+  async function sha256Hex(text){
+    const enc = new TextEncoder();
+    const data = enc.encode(text);
+    const hash = await crypto.subtle.digest('SHA-256', data);
+    return toHex(hash);
+  }
+  function hexToDec(hex){
+    // hex may or may not include 0x
+    hex = hex.replace(/^0x/, '');
+    if (!hex) return '0';
+    // BigInt parse
+    try {
+      return BigInt('0x' + hex).toString(10);
+    } catch(e){
+      return '0';
+    }
+  }
+  function shortAddr(a){ if(!a) return '—'; return a.slice(0,6)+'...'+a.slice(-4); }
+  function showStatus(type, text){
+    const s = el('txStatus');
+    s.innerHTML = `<div class="status ${type==='pending'?'pending':type==='success'?'success':type==='error'?'error':''}">${text}</div>`;
+  }
+
+  // init elements
+  el('genSalt').onclick = () => {
+    const arr = crypto.getRandomValues(new Uint8Array(32));
+    const h = Array.from(arr).map(b=>b.toString(16).padStart(2,'0')).join('');
+    el('salt').value = h;
+  };
+
+  el('genCommit').onclick = async () => {
+    const msg = el('contribution').value || '';
+    const salt = el('salt').value || '';
+    if (!msg) return alert('Write contribution text first (it remains private)');
+    if (!salt) return alert('Generate or enter a salt first');
+    showStatus('pending','Computing commitment (SHA-256)...');
+    const hex = await sha256Hex(msg + '|' + salt);
+    const dec = hexToDec(hex);
+    el('commitHex').textContent = '0x' + hex;
+    el('commitDec').textContent = dec;
+    // build calldata: [recipient, token_id, commitment_dec, metadata_cid_or_0]
+    el('calldata').textContent = '— (click "Build calldata" or Mint)';
+    showStatus('success','Commitment generated locally — save your salt & message!');
+  };
+
+  el('copyCommit').onclick = () => {
+    const hex = el('commitHex').textContent;
+    if (!hex || hex==='—') return alert('Generate commitment first');
+    navigator.clipboard.writeText(hex).then(()=>alert('Commitment hex copied'));
+  };
+
+  // connect wallet
+  let provider = null;
+  el('connectBtn').onclick = async () => {
+    try {
+      if (!(window).starknet) return alert('Install Argent X or Braavos and reload this site.');
+      provider = window.starknet;
+      await provider.enable();
+      const addr = provider.selectedAddress || (provider.accounts && provider.accounts[0]?.address) || provider.account;
+      el('account').textContent = addr || '—';
+      alert('Wallet connected: ' + (addr ? shortAddr(addr) : 'unknown account'));
+    } catch(e){
+      console.error(e);
+      alert('Wallet connect failed: ' + (e?.message||e));
+    }
+  };
+
+  function buildCalldata(){
+    const recipient = (provider && (provider.selectedAddress || provider.account || (provider.accounts && provider.accounts[0]?.address))) || '';
+    const contractAddress = el('contractAddress').value.trim();
+    const tokenId = el('tokenId').value.trim() || Date.now().toString();
+    const commitDec = el('commitDec').textContent.trim();
+    const metadata = '0'; // for single-file demo we set metadata to 0; users can put IPFS felt if desired
+    const calldata = [ String(recipient || '0'), String(tokenId), String(commitDec || '0'), String(metadata) ];
+    el('calldata').textContent = JSON.stringify(calldata);
+    return { contractAddress, calldata, recipient, tokenId, commitDec };
+  }
+
+  el('copyCalldata').onclick = () => {
+    const cd = el('calldata').textContent;
+    if (!cd || cd==='—') {
+      buildCalldata();
+    }
+    navigator.clipboard.writeText(el('calldata').textContent).then(()=>alert('Calldata copied to clipboard'));
+  };
+
+  // mint (try invoking via wallet)
+  el('mintBtn').onclick = async () => {
+    if (!(window).starknet) {
+      alert('No wallet found. Install Argent X or Braavos.');
+      return;
+    }
+    // Ensure commitment present
+    if (!el('commitDec').textContent || el('commitDec').textContent==='—') {
+      return alert('Generate commitment first');
+    }
+    const { contractAddress, calldata, recipient } = buildCalldata();
+    if (!contractAddress) return alert('Enter contract address (deployed on the network your wallet uses)');
+
+    // Many wallet providers expose different APIs. We'll try common patterns:
+    showStatus('pending','Submitting transaction to wallet (attempt)...');
+    try {
+      // 1) Try request() with method 'starknet_invokeFunction' (some wallets)
+      if (window.starknet && window.starknet.request) {
+        const params = { method: 'starknet_invokeFunction', params: { contractAddress, entrypoint: 'mint_with_commitment', calldata } };
+        const resp = await window.starknet.request(params);
+        showStatus('pending','Transaction submitted (wallet returned response). Check wallet for confirmation.');
+        console.log('wallet.request resp', resp);
+        return;
+      }
+      // 2) Try provider.invoke (ArgentX newer style)
+      if (window.starknet && window.starknet.invoke) {
+        const resp = await window.starknet.invoke({ contractAddress, entrypoint: 'mint_with_commitment', calldata });
+        showStatus('pending','Transaction invoked. Check your wallet for confirmation.');
+        console.log('invoke resp', resp);
+        return;
+      }
+      // 3) Try old call to provider.account.invoke (if account object exposed)
+      if (window.starknet && window.starknet.account && window.starknet.account.invoke) {
+        const resp = await window.starknet.account.invoke({ contractAddress, entrypoint: 'mint_with_commitment', calldata });
+        showStatus('pending','Transaction sent via account.invoke (check wallet).');
+        console.log('account.invoke resp', resp);
+        return;
+      }
+
+      throw new Error('Wallet invocation API not detected. Copy the calldata and call using your wallet or CLI.');
+    } catch (err) {
+      console.error(err);
+      showStatus('error','Invocation failed locally — copy calldata and use your wallet manually. See console for details.');
+      alert('Invocation failed: ' + (err?.message || err));
+    }
+  };
+
+  // reveal (prompt-mode)
+  el('revealOpen').onclick = async () => {
+    const tokenId = prompt('Token ID to verify (on-chain):');
+    if (!tokenId) return;
+    const msg = prompt('Original message (that you kept private):');
+    if (msg === null) return;
+    const salt = prompt('Salt (hex) you saved when minting:');
+    if (salt === null) return;
+    showStatus('pending','Computing commitment...');
+    const hex = await sha256Hex(msg + '|' + salt);
+    const dec = hexToDec(hex);
+    // Attempt to read on-chain commitment via wallet provider (best-effort)
+    if (window.starknet && window.starknet.call) {
+      try {
+        const contractAddress = prompt('Enter contract address (used to read commitment):');
+        if (!contractAddress) { alert('No contract address provided — showing computed commitment only'); el('commitHex').textContent = '0x'+hex; el('commitDec').textContent = dec; return; }
+        // Attempt call patterns:
+        try {
+          const callArg = { contractAddress, entrypoint: 'get_commitment', calldata: [tokenId] };
+          const resp = await window.starknet.call(callArg);
+          const onchain = resp?.result?.[0] ?? resp?.[0];
+          if (!onchain) { alert('No commitment on-chain or different return format. Computed commitment: ' + dec); el('commitDec').textContent = dec; return; }
+          if (onchain.toString() === dec.toString()) {
+            alert('MATCH ✅ commitment equals on-chain value.');
+            showStatus('success','Reveal matched on-chain commitment.');
+          } else {
+            alert('NO MATCH — on-chain: ' + onchain + '\\ncomputed: ' + dec);
+            showStatus('error','Reveal did NOT match on-chain commitment.');
+          }
+        } catch(e) {
+          console.warn('call attempt failed', e);
+          alert('Failed to read on-chain via wallet provider. Computed commitment: ' + dec);
+          el('commitDec').textContent = dec;
+        }
+      } catch(e) {
+        console.error(e);
+        alert('Reveal failed: ' + e);
+      }
+    } else {
+      alert('No wallet provider call() available. Computed commitment (decimal): ' + dec);
+      el('commitHex').textContent = '0x' + hex;
+      el('commitDec').textContent = dec;
+    }
+  };
+
+  el('openConsole').onclick = () => {
+    alert('Open your wallet extension and check the console. This button exists to remind you to allow wallet pop-ups.');
+  };
+
+})();
+</script>
+</body>
+</html>
