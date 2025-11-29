@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FactLine - AI-Powered Fact Checker</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+    <header class="navbar">
+        <div class="logo">
+          
+           <i class="fas fa-shield-alt logo-icon"></i> 
+            <h1>FactLine</h1>
+            <p class="tagline">AI-Powered Fact Checker</p>
+        </div>
+        <nav class="nav-links">
+            <a href="#" class="nav-button active">Home</a>
+           
+            <a href="trending.html" class="nav-button">Trending <span class="dot red-dot"></span></a>
+        </nav>
+    </header>
+
+    <main>
+        <section class="hero-section">
+            <div class="hero-content">
+                <div class="powered-by">
+                    <i class="fas fa-bolt"></i> Powered by Advanced AI
+                </div>
+                <h2>Fight Misinformation with AI</h2>
+                <p class="description">
+                    Instantly verify claims, articles, and statements. Our cutting-edge AI analyzes content against
+                    thousands of trusted sources to reveal the truth.
+                </p>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <h3>1M+</h3>
+                        <p>Claims Verified</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>98.5%</h3>
+                        <p>Accuracy Rate</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>&lt;2s</h3>
+                        <p>Average Check Time</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+         <section id="checker" class="checker-section">
+        <h2>Misinformation Checker</h2>
+
+    <div class="container">
+      <textarea id="inputText" placeholder=" Paste news or information to check..."></textarea>
+      <button class="verify-btn" onclick="verifyInfo()">Verify Information</button>
+
+      <div id="results"></div>
+    </div>
+    <a href="https://github.com/Tornado0777/Factline_Detector.git" class="btn"><b>Download Extension</b></a>
+  </section>
+
+  <section id="about" class="about-section">
+    <div class="about-container">
+      <div class="about-header">
+        <h2>Why FactLine?</h2>
+        <p>In an age of information overload, distinguishing truth from fiction is more critical than ever.</p>
+      </div>
+      <div class="about-grid">
+        <div class="about-card">
+          <div class="about-icon"><i class="fas fa-brain"></i></div>
+          <h3>AI-Powered Analysis</h3>
+          <p>Our advanced machine learning models analyze claims across thousands of verified sources in real-time.</p>
+        </div>
+        <div class="about-card">
+          <div class="about-icon"><i class="fas fa-bolt-lightning"></i></div>
+          <h3>Instant Results</h3>
+          <p>Get fact-checking results in under 2 seconds. Perfect for quick verification on the go.</p>
+        </div>
+        <div class="about-card">
+          <div class="about-icon"><i class="fas fa-chart-line"></i></div>
+          <h3>Trending Insights</h3>
+          <p>Track misinformation patterns and see which false claims are spreading fastest online.</p>
+        </div>
+        <div class="about-card">
+          <div class="about-icon"><i class="fas fa-shield-alt"></i></div>
+          <h3>Trusted Sources</h3>
+          <p>Our verdicts are backed by evidence from peer-reviewed research and authoritative institutions.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+ <!-- <section id="trending-live" class="trending-section">
+    <div class="trending-header">
+      <div class="live-tracking">
+        <span class="live-dot"></span> Live Tracking
+      </div>
+      <h2>Trending Claims</h2>
+      <p>Real-time monitoring of the most widespread misinformation currently circulating. Stay informed and protect yourself.</p>
+    </div>
+    <div id="trending-cards-container" class="trending-cards-grid">
+      <!-- Populated by script.js -->
+    </div>
+  </section>
+
+       <!-- <section class="trending-section">
+            <div class="trending-header">
+                <div class="live-tracking">
+                    <span class="live-dot"></span> Live Tracking
+                </div>
+                <h2>Trending Fake News</h2>
+                <p>Real-time monitoring of the most widespread misinformation currently circulating online. Stay
+                    informed and protect yourself.</p>
+                <div class="trending-stats-grid">
+                    <div class="stat-card">
+                        <h3>9</h3>
+                        <p>Active Threats</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>645K</h3>
+                        <p>Total Shares</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>12.8M</h3>
+                        <p>Total Views</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>98.2%</h3>
+                        <p>Detection Rate</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="trending-cards-grid">
+                <div class="trending-card">
+                    <div class="card-header">
+                        <span class="trending-now">Trending Now</span>
+                        <span class="label critical">Critical</span>
+                    </div>
+                    <h4>Miracle cure for common cold goes viral</h4>
+                    <p class="card-description">False claims of a "natural remedy" that cures the common cold in 24 hours
+                        spreading rapidly on social media. Medic...</p>
+                    <div class="card-footer">
+                        <div class="social-stats">
+                            <span><i class="fas fa-share-alt"></i> Shares <br> 145K</span>
+                            <span><i class="fas fa-eye"></i> Views <br> 2.3M</span>
+                        </div>
+                        <div class="card-meta">
+                            <span><i class="far fa-clock"></i> 2 hours ago</span>
+                            <a href="#" class="details-link">Details <i class="fas fa-external-link-alt"></i></a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="trending-card">
+                    <div class="card-header">
+                        <span class="trending-now">Trending Now</span>
+                        <span class="label critical">Critical</span>
+                    </div>
+                    <h4>Fake celebrity crypto endorsement scam</h4>
+                    <p class="card-description">Deepfake videos showing celebrities promoting fraudulent cryptocurrency
+                        schemes. Multiple A-list stars have issued...</p>
+                    <div class="card-footer">
+                        <div class="social-stats">
+                            <span><i class="fas fa-share-alt"></i> Shares <br> 98K</span>
+                            <span><i class="fas fa-eye"></i> Views <br> 1.8M</span>
+                        </div>
+                        <div class="card-meta">
+                            <span><i class="far fa-clock"></i> 4 hours ago</span>
+                            <a href="#" class="details-link">Details <i class="fas fa-external-link-alt"></i></a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="trending-card">
+                    <div class="card-header">
+                        <span class="trending-now">Trending Now</span>
+                        <span class="label high-risk">High Risk</span>
+                    </div>
+                    <h4>Manipulated government announcement</h4>
+                    <p class="card-description">Doctored screenshots of official government statements spreading false
+                        information about new emergency...</p>
+                    <div class="card-footer">
+                        <div class="social-stats">
+                            <span><i class="fas fa-share-alt"></i> Shares <br> 76K</span>
+                            <span><i class="fas fa-eye"></i> Views <br> 1.2M</span>
+                        </div>
+                        <div class="card-meta">
+                            <span><i class="far fa-clock"></i> 6 hours ago</span>
+                            <a href="#" class="details-link">Details <i class="fas fa-external-link-alt"></i></a>
+                        </div>
+                    </div>
+                </div>
+
+                </div>
+        </section> -->
+         <div class="container">
+          <header class="header">
+            How It Works
+        </header>
+        <div class="steps-container">
+            <div class="step-card">
+                <div class="step-icon step-1-bg">
+                    <span class="step-number">1</span>
+                </div>
+                <h3 class="step-title">Submit Your Claim</h3>
+                <p class="step-description">
+                    Paste any text, article, or statement into our verification tool. Our system accepts content of any length.
+                </p>
+            </div>
+
+            <div class="step-card">
+                <div class="step-icon step-2-bg">
+                    <span class="step-number">2</span>
+                </div>
+                <h3 class="step-title">AI Analysis</h3>
+                <p class="step-description">
+                    Our neural networks analyze the content, cross-reference facts, and identify inconsistencies with verified sources.
+                </p>
+            </div>
+
+            <div class="step-card">
+                <div class="step-icon step-3-bg">
+                    <span class="step-number">3</span>
+                </div>
+                <h3 class="step-title">Get Results</h3>
+                <p class="step-description">
+                    Receive a detailed credibility report with confidence scores, source analysis, and recommendations.
+                </p>
+            </div>
+        </div>
+    </div>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>

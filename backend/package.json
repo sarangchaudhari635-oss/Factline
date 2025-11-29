@@ -1,0 +1,24 @@
+{
+  "name": "factline-backend",
+  "version": "1.0.0",
+  "main": "server.js",
+  "scripts": {
+    "start": "cross-env ADMIN_KEY=mysecret node server.js",
+    "dev": "nodemon server.js",
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "smoke:ps": "powershell -ExecutionPolicy Bypass -File ./scripts/test-api.ps1",
+    "smoke:sh": "bash ./scripts/test-api.sh"
+  },
+  "dependencies": {
+    "better-sqlite3": "^11.0.0",
+    "cors": "^2.8.5",
+    "dotenv": "^17.2.3",
+    "express": "^4.18.2",
+    "morgan": "^1.10.0",
+    "sanitize-html": "^2.11.1"
+  },
+  "devDependencies": {
+    "cross-env": "^10.1.0",
+    "nodemon": "^3.0.1"
+  }
+}

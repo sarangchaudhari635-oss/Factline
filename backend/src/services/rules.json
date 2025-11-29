@@ -1,0 +1,50 @@
+[
+  {
+    "id": "r1",
+    "matchType": "regex",
+    "pattern": "vaccines.*microchips|microchips.*vaccines",
+    "label": "false",
+    "confidence": 0.95,
+    "note": "Known debunked hoax: vaccines do not contain microchips."
+  },
+  {
+    "id": "r2",
+    "matchType": "regex",
+    "pattern": "earth.*flat|flat.*earth",
+    "label": "false",
+    "confidence": 0.95,
+    "note": "Flat-Earth claim is a widely debunked falsehood."
+  },
+  {
+    "id": "r3",
+    "matchType": "regex",
+    "pattern": "5g.*(covid|coronavirus)|covid.*(5g)",
+    "label": "false",
+    "confidence": 0.95,
+    "note": "5G causes COVID is a false conspiracy theory."
+  },
+  {
+    "id": "r4",
+    "matchType": "regex",
+    "pattern": "water.*boils.*100.*c",
+    "label": "true",
+    "confidence": 0.95,
+    "note": "Physical fact: water boils at 100°C at standard atmospheric pressure."
+  },
+  {
+    "id": "r5",
+    "matchType": "regex",
+    "pattern": "earth.*center|geocentric",
+    "label": "false",
+    "confidence": 0.95,
+    "note": "The Earth is not the center of the universe; Copernican model is correct."
+  },
+  {
+    "id": "r6",
+    "matchType": "regex",
+    "pattern": "moon.*landing.*fake|apollo.*hoax",
+    "label": "false",
+    "confidence": 0.95,
+    "note": "Moon landings happened; extensively documented and verified by independent observers."
+  }
+]
