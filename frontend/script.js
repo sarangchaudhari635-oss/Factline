@@ -16,33 +16,60 @@ document.addEventListener('DOMContentLoaded', () => {
             .then(r => r.json())
             .then(data => {
                 console.log('trends:', data);
-                if (data && data.value && data.value.length > 0) {
-                    container.innerHTML = '';
-                    data.value.forEach(trend => {
+                    if (data && data.value && data.value.length > 0) {
+                      container.innerHTML = '';
+                      data.value.forEach(trend => {
                         const severity = trend.mentionsCount > 50 ? 'critical' : trend.mentionsCount > 10 ? 'high-risk' : 'medium';
                         const sevIcon = severity === 'critical' ? '🔴' : severity === 'high-risk' ? '🟠' : '🟡';
+
                         const card = document.createElement('div');
                         card.className = 'trending-card';
-                        card.innerHTML = `
-                            <div class="card-header">
-                                <span class="trending-now">Trending Now</span>
-                                <span class="label ${severity}">${sevIcon} ${severity.replace('-', ' ').toUpperCase()}</span>
-                            </div>
-                            <h4>${trend.headline}</h4>
-                            <p class="card-description">${trend.sampleClaim?.original_text || 'False claim detected'}</p>
-                            <div class="card-footer">
-                                <div class="social-stats">
-                                    <span><i class="fas fa-comments"></i> Mentions <br> ${trend.mentionsCount}</span>
-                                    <span><i class="fas fa-eye"></i> First Seen <br> ${new Date(trend.firstSeen).toLocaleDateString()}</span>
-                                </div>
-                                <div class="card-meta">
-                                    <span><i class="far fa-clock"></i> ${new Date(trend.lastSeen).toLocaleString()}</span>
-                                </div>
-                            </div>
-                        `;
+
+                        const header = document.createElement('div');
+                        header.className = 'card-header';
+                        const trendingNow = document.createElement('span');
+                        trendingNow.className = 'trending-now';
+                        trendingNow.textContent = 'Trending Now';
+                        const label = document.createElement('span');
+                        label.className = `label ${severity}`;
+                        label.textContent = `${sevIcon} ${severity.replace('-', ' ').toUpperCase()}`;
+                        header.appendChild(trendingNow);
+                        header.appendChild(label);
+                        card.appendChild(header);
+
+                        const h4 = document.createElement('h4');
+                        h4.textContent = trend.headline || 'No headline';
+                        card.appendChild(h4);
+
+                        const p = document.createElement('p');
+                        p.className = 'card-description';
+                        p.textContent = (trend.sampleClaim && trend.sampleClaim.original_text) || 'False claim detected';
+                        card.appendChild(p);
+
+                        const footer = document.createElement('div');
+                        footer.className = 'card-footer';
+                        const social = document.createElement('div');
+                        social.className = 'social-stats';
+                        const mentions = document.createElement('span');
+                        mentions.innerHTML = `<i class="fas fa-comments"></i> Mentions <br> ${trend.mentionsCount}`;
+                        const firstSeen = document.createElement('span');
+                        firstSeen.innerHTML = `<i class="fas fa-eye"></i> First Seen <br> ${new Date(trend.firstSeen).toLocaleDateString()}`;
+                        social.appendChild(mentions);
+                        social.appendChild(firstSeen);
+
+                        const meta = document.createElement('div');
+                        meta.className = 'card-meta';
+                        const time = document.createElement('span');
+                        time.innerHTML = `<i class="far fa-clock"></i> ${new Date(trend.lastSeen).toLocaleString()}`;
+                        meta.appendChild(time);
+
+                        footer.appendChild(social);
+                        footer.appendChild(meta);
+                        card.appendChild(footer);
+
                         container.appendChild(card);
-                    });
-                }
+                      });
+                    }
             }).catch(err => console.warn('Could not load trends:', err));
     }
 
@@ -65,22 +92,53 @@ document.addEventListener('DOMContentLoaded', () => {
             body: JSON.stringify({ text })
         })
         .then(r => r.json())
-        .then(json => {
-            const v = json.verdict || {};
-            const labelColor = v.label === 'true' ? '#00aa00' : v.label === 'false' ? '#cc0000' : '#ff9900';
-            const labelText = v.label === 'true' ? '✓ TRUE' : v.label === 'false' ? '✗ FALSE' : '? UNVERIFIABLE';
-            const evidence = (v.evidence && v.evidence.length > 0) ? v.evidence[0].note : 'No evidence available';
-            results.innerHTML = `
-                <div style="background:#f5f5f5; border-left:4px solid ${labelColor}; padding:16px; border-radius:4px;">
-                    <div style="font-size:20px; color:${labelColor}; font-weight:bold; margin-bottom:8px;">${labelText}</div>
-                    <div style="font-size:12px; color:#666; margin-bottom:8px;">Confidence: ${Math.round(v.confidence * 100)}%</div>
-                    <div style="font-size:13px; color:#333; margin-top:8px;">${evidence}</div>
-                </div>
-            `;
-        }).catch(err => {
-            results.innerHTML = '<div style="color:#cc0000; padding:8px;">Error checking claim. Please try again.</div>';
-            console.error(err);
-        });
+      .then(json => {
+        const v = json.verdict || {};
+        const labelColor = v.label === 'true' ? '#00aa00' : v.label === 'false' ? '#cc0000' : '#ff9900';
+        const labelText = v.label === 'true' ? '✓ TRUE' : v.label === 'false' ? '✗ FALSE' : '? UNVERIFIABLE';
+        const evidenceText = (v.evidence && v.evidence.length > 0) ? v.evidence[0].note : 'No evidence available';
+
+        // Build result DOM safely to avoid XSS
+        results.innerHTML = '';
+        const box = document.createElement('div');
+        box.style.background = '#f5f5f5';
+        box.style.borderLeft = `4px solid ${labelColor}`;
+        box.style.padding = '16px';
+        box.style.borderRadius = '4px';
+
+        const title = document.createElement('div');
+        title.style.fontSize = '20px';
+        title.style.color = labelColor;
+        title.style.fontWeight = 'bold';
+        title.style.marginBottom = '8px';
+        title.textContent = labelText;
+
+        const conf = document.createElement('div');
+        conf.style.fontSize = '12px';
+        conf.style.color = '#666';
+        conf.style.marginBottom = '8px';
+        const confPct = (v.confidence && !isNaN(v.confidence)) ? Math.round(v.confidence * 100) : 0;
+        conf.textContent = `Confidence: ${confPct}%`;
+
+        const evidence = document.createElement('div');
+        evidence.style.fontSize = '13px';
+        evidence.style.color = '#333';
+        evidence.style.marginTop = '8px';
+        evidence.textContent = evidenceText;
+
+        box.appendChild(title);
+        box.appendChild(conf);
+        box.appendChild(evidence);
+        results.appendChild(box);
+      }).catch(err => {
+        results.innerHTML = '';
+        const errDiv = document.createElement('div');
+        errDiv.style.color = '#cc0000';
+        errDiv.style.padding = '8px';
+        errDiv.textContent = 'Error checking claim. Please try again.';
+        results.appendChild(errDiv);
+        console.error(err);
+      });
     }
 });
 
